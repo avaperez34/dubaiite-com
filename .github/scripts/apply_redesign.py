@@ -1610,6 +1610,48 @@ def update_sitemap_langs(domain, langs):
         sm = sm.replace("</urlset>", "\n".join(extra) + "\n</urlset>", 1)
         open(sm_p, "w", encoding="utf-8").write(sm)
 
+def normalize_dubaiite_jsonld(h):
+    """Convert legacy dubaiite.com WebPage JSON-LD written with Python repr() into strict JSON."""
+    import ast
+    script_re = re.compile(r'(<script\b[^>]*type=["\']application/ld\+json["\'][^>]*>)(.*?)(<\/script\s*>)', re.I | re.S)
+    legacy_re = re.compile(
+        r'^\{"@context":"https://schema\.org","@type":"WebPage","name":(.*),"url":(.*),"inLanguage":(.*),"isPartOf":(.*)\}$',
+        re.S,
+    )
+
+    def fix(m):
+        body = m.group(2)
+        try:
+            json.loads(body)
+            return m.group(0)
+        except ValueError:
+            pass
+        legacy = legacy_re.match(body.strip())
+        if not legacy:
+            raise SystemExit("BUILD CHECK FAILED on dubaiite.com: invalid JSON-LD: " + body[:200])
+        values = []
+        for raw in legacy.group(1, 2, 3):
+            try:
+                value = ast.literal_eval(raw)
+            except (ValueError, SyntaxError):
+                raise SystemExit("BUILD CHECK FAILED on dubaiite.com: invalid JSON-LD: " + body[:200])
+            if not isinstance(value, str):
+                raise SystemExit("BUILD CHECK FAILED on dubaiite.com: invalid JSON-LD value: " + body[:200])
+            values.append(value)
+        data = {
+            "@context": "https://schema.org",
+            "@type": "WebPage",
+            "name": values[0],
+            "url": values[1],
+            "inLanguage": values[2],
+            "isPartOf": json.loads(legacy.group(4)),
+        }
+        encoded = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+        return m.group(1) + encoded + m.group(3)
+
+    return script_re.sub(fix, h)
+
+
 def main():
     domain = detect_domain()
     cfg = SITES[domain]
@@ -1776,6 +1818,16 @@ def main():
             elif "<footer" in _h:
                 _h = _h.replace("<footer", _v_html + "\n<footer", 1)
                 open(_p, "w", encoding="utf-8").write(_h)
+
+    if domain == "dubaiite.com":
+        for rel in html_files:
+            _p = os.path.join(ROOT, rel)
+            with open(_p, encoding="utf-8") as _f:
+                _h = _f.read()
+            _fixed = normalize_dubaiite_jsonld(_h)
+            if _fixed != _h:
+                with open(_p, "w", encoding="utf-8") as _f:
+                    _f.write(_fixed)
 
     # Build-time safety checks (Items 1 & 9): fail if Python dict reprs or stale site counts exist
     bad_dict = []
