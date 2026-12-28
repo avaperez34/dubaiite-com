@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Analytics opt-out — dubaiite.com</title>
+<meta name="description" content="Turn off Google Analytics measurement for dubaiite.com on this device and browser.">
+<meta name="robots" content="noindex,follow">
+<link rel="canonical" href="https://dubaiite.com/notrack/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="dubaiite.com">
+<meta property="og:title" content="Analytics opt-out — dubaiite.com">
+<meta property="og:description" content="Turn off Google Analytics measurement for dubaiite.com on this device and browser.">
+<meta property="og:url" content="https://dubaiite.com/notrack/">
+<meta property="og:image" content="https://infinitle.com/assets/tiles/dubaiite-motf.webp">
+<meta name="twitter:card" content="summary_large_image">
+<script>try{localStorage.setItem('dubaiite-notrack','1');window['ga-disable-G-WJDYR99XG3']=true;}catch(e){}</script>
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html">dubaiite.com</a>
+  <nav><a href="../heritage.html">Heritage</a><a href="../identity.html">Identity</a><a href="../future.html">Future</a><a href="../timeline.html">Timeline</a><a href="../glossary.html">Glossary</a><a href="../network.html">Network</a></nav>
+  <a class="lang" href="../ar/privacy.html">العربية</a>
+</header>
+<main id="main">
+<h1>Analytics opt-out</h1>
+<p class="lead" id="status">Analytics is now <strong>off</strong> for dubaiite.com on this device and browser.</p>
+<section>
+  <h2>What we set</h2>
+  <p>Visiting this page stores <code>dubaiite-notrack=1</code> in this browser's local storage. Every dubaiite.com page checks that flag before loading Google Analytics 4 (measurement ID <code>G-WJDYR99XG3</code>) and disables measurement when it is present. This page itself loads no analytics.</p>
+  <p>The opt-out applies only to this device and browser, and is cleared if you clear site data. See our <a href="../privacy.html">Privacy Policy</a>.</p>
+  <p><button type="button" id="undo">Turn analytics back on</button></p>
+</section>
+</main>
+<footer>
+  <p>&copy; 2026 dubaiite.com &middot; Independent publication of the Infinitle network.</p>
+</footer>
+<script>
+document.getElementById('undo').addEventListener('click',function(){
+  try{localStorage.removeItem('dubaiite-notrack');}catch(e){}
+  document.getElementById('status').innerHTML='Analytics opt-out removed on this device and browser. <a href="../index.html">Return to the homepage</a>.';
+});
+</script>
+</body>
+</html>
